@@ -1,0 +1,142 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kedi Tüy Tipleri</title>
+  <style>
+    body {
+      background-color: #ffe4e1;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .kapsayici {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      width: 80%;
+      max-width: 500px;
+    }
+
+    button {
+      background-color: #c71585;
+      color: white;
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:hover {
+      background-color: #a0136a;
+    }
+
+    .mesaj {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: left;
+    }
+
+    .aciklama {
+      color: #555;
+      font-size: 16px;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kapsayici">
+    <h2>Kedi Tüy Tipleri</h2>
+    <button onclick="tuylariGoster()">Tüy Tiplerini Göster</button>
+    <div id="mesajAlani" class="mesaj"></div>
+  </div>
+
+  <script>
+    function tuylariGoster() {
+      const tuytipleri = [
+        { kod: 1, ad: "Kısa Tüylü" },
+        { kod: 2, ad: "Yarı Uzun Tüylü" },
+        { kod: 3, ad: "Uzun Tüylü" },
+        { kod: 4, ad: "Tüysüz" },
+        { kod: 5, ad: "Karışık Tüylü" },
+        { kod: 6, ad: "Çok Uzun Tüylü" }
+      ];
+
+      const mesajAlani = document.getElementById("mesajAlani");
+      mesajAlani.innerHTML = "";
+
+      for (let i = 0; i < tuytipleri.length; i++) {
+        const tüy = tuytipleri[i];
+
+        if (tüy.kod === 4) {
+          const bilgi = document.createElement("p");
+          bilgi.innerHTML = `🐾 ${tüy.kod} - ${tüy.ad} <span class="aciklama">(atlandı - continue kullanıldı)</span>`;
+          mesajAlani.appendChild(bilgi);
+          continue;
+        }
+
+        if (tüy.kod === 6) {
+          const bilgi = document.createElement("p");
+          bilgi.innerHTML = `🚫 ${tüy.kod} - ${tüy.ad} <span class="aciklama">(döngü durduruldu - break kullanıldı)</span>`;
+          mesajAlani.appendChild(bilgi);
+          break;
+        }
+
+        const satir = document.createElement("p");
+        satir.textContent = `✅ ${tüy.kod} - ${tüy.ad}`;
+        mesajAlani.appendChild(satir);
+      }
+    }
+  </script>
+
+</body>
+</html>

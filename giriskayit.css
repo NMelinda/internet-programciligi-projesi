@@ -1,0 +1,93 @@
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-image: url("images/cilek-desen.jpg");
+    background-repeat: repeat;
+background-size: 600px;
+
+    background-position: center center; /* Ortalanmış desen */
+    background-color: #fff9fb;
+    background-attachment: fixed;
+    filter: brightness(0.96) contrast(0.98);
+}
+
+
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.82);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            padding: 40px 50px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #d68c94;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #7a0026;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: #b83250;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: #fff9fb;
+        }
+
+        .btn {
+            background-color: #9e2a44;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+    background-color: #7a0026; /* Daha açık bordo tonu */
+    box-shadow: 0 4px 12px rgba(184, 50, 80, 0.25);
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+}
+
+
+        .message {
+            color: red;
+            margin-bottom: 15px;
+        }
+
+        .alt-link {
+            margin-top: 20px;
+            color: #b83250;
+            font-size: 15px;
+        }
+
+        .alt-link a {
+            color: #7a0026;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .alt-link a:hover {
+            text-decoration: underline;
+        }

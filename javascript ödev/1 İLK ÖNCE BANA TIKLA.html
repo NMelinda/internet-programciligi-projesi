@@ -1,0 +1,134 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html> <!-- HTML5 belgesi olduğunu belirtir -->
+<html lang="tr"> <!-- HTML kök etiketi, dilin Türkçe olduğunu belirtir -->
+<head>
+    <meta charset="UTF-8"> <!-- Karakter kodlamasını UTF-8 olarak ayarlar, Türkçe karakterleri destekler -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Cihaz genişliğine göre ölçeklendirme yapar, mobil uyumluluk sağlar -->
+    <title>JavaScript Ödev Duyurusu</title> <!-- Sayfanın başlığını tanımlar, tarayıcı sekmesinde görünür -->
+    <style>
+        body {
+            font-family: Arial, sans-serif; /* Yazı tipini Arial olarak ayarlar, yoksa varsayılan sans-serif kullanılır */
+            margin: 0; /* Varsayılan kenar boşluklarını sıfırlar */
+            padding: 20px; /* Sayfaya iç kenar boşluğu ekler */
+            background-color: #f0f0f0; /* Arka plan rengini açık gri yapar */
+        }
+        #container {
+            max-width: 800px; /* Konteynerin maksimum genişliğini 800 piksel yapar */
+            margin: 0 auto; /* Konteyneri yatayda merkeze hizalar */
+            background-color: white; /* Arka plan rengini beyaz yapar */
+            padding: 20px; /* İç kenar boşluğu ekler */
+            border-radius: 10px; /* Köşeleri yuvarlatır */
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); /* Hafif bir gölge efekti ekler */
+        }
+        h1 {
+            text-align: center; /* Başlığı merkeze hizalar */
+            color: #333; /* Başlık rengini koyu gri yapar */
+        }
+        h2 {
+            color: #4CAF50; /* Alt başlıkların rengini yeşil yapar */
+            border-bottom: 2px solid #4CAF50; /* Alt başlıkların altına yeşil bir çizgi ekler */
+            padding-bottom: 5px; /* Alt çizgi ile başlık arasında boşluk bırakır */
+        }
+        p {
+            line-height: 1.6; /* Paragraflar arasında satır aralığını ayarlar */
+        }
+        ul {
+            padding-left: 20px; /* Listelerin sol tarafına iç kenar boşluğu ekler */
+        }
+        li {
+            margin-bottom: 10px; /* Liste öğeleri arasında alt kenar boşluğu ekler */
+        }
+        .important {
+            background-color: #ffe6e6; /* Önemli bilgilerin arka planını açık kırmızı yapar */
+            padding: 10px; /* İç kenar boşluğu ekler */
+            border-left: 5px solid #ff3333; /* Sol tarafa kırmızı bir kenarlık ekler */
+            margin: 10px 0; /* Üst ve alt kenar boşluğu ekler */
+        }
+        a {
+            color: #4CAF50; /* Bağlantı rengini yeşil yapar */
+            text-decoration: none; /* Bağlantıların alt çizgisini kaldırır */
+        }
+        a:hover {
+            text-decoration: underline; /* Bağlantının üzerine gelindiğinde alt çizgi ekler */
+        }
+    </style>
+</head>
+<body>
+    <div id="container"> <!-- Ana kapsayıcı div, içeriği gruplamak için kullanılır -->
+        <h1>JavaScript Final Projesi Ödev Duyurusu</h1> <!-- Ödevin ana başlığı -->
+
+        <h2>Ödevin Amacı</h2> <!-- Ödevin amacını açıklayan alt başlık -->
+        <p>Bu ödev, JavaScript ile olay yönetimi, DOM manipülasyonu, döngüler ve hata yakalama gibi temel konuları öğrenmenizi ve uygulamanızı amaçlamaktadır. Daha önce verilen örnekleri inceleyerek, kendi yaratıcı uygulamalarınızı geliştirmeniz beklenmektedir. Ödev, final projenizin bir parçası olacak ve toplamda 20 puan değerindedir.</p> <!-- Ödevin amacını ve kapsamını açıklar -->
+
+        <h2>Puanlama ve Teslim Süresi</h2> <!-- Puanlama ve teslim süresi alt başlığı -->
+        <p><strong>Ödevin toplam puanı 20'dir </strong> ve final projenizin bir parçası olarak değerlendirilecektir. Ödev teslimi <strong>1 Mayıs 2025 Perşembe, saat 10:00'a kadar</strong> yapılmalıdır. Bu süre içinde teslim yapmayan öğrenciler değerlendirmeye alınmayacak ve 0 puan alacaktır.</p> <!-- Puanlama detaylarını ve teslim süresini belirtir -->
+        <div class="important"> <!-- Önemli bir bilgiyi vurgulamak için kapsayıcı div -->
+            <p><strong>Not:</strong> Teslim süresi kesinlikle uzatılmayacaktır. Süresi içinde teslim yapmayanlar değerlendirmeye alınmayacaktır.</p> <!-- Teslim süresinin kesin olduğunu vurgular -->
+        </div>
+
+        <h2>Kurallar ve Beklentiler</h2> <!-- Kurallar ve beklentiler alt başlığı -->
+        <ul> <!-- Kuralları listelemek için bir liste -->
+            <li>Ödev, bireysel olarak yapılmalıdır. Kopya veya grup çalışması tespit edilirse, ilgili öğrenciler 0 puan alacaktır.</li> <!-- Bireysel çalışma kuralını belirtir -->
+            <li>Verilen örneklerin aynısını veya sadece minör değişiklikler yaparak teslim eden öğrenciler 0 puan alacaktır. Örneklerden yola çıkarak kendi yaratıcı uygulamalarınızı geliştirmeniz beklenmektedir.</li> <!-- Kopya veya minör değişikliklerin kabul edilmeyeceğini vurgular -->
+            
+            <li>Ödev teslimi, bir ZIP dosyası içinde tüm HTML, CSS ve JavaScript dosyalarınızı içerecek şekilde yapılmalıdır. <strong> "assignment.html" dosyasında var olan örnek linklerini değiştirerek </strong> kendi örneklerinizi bağlantı olarak veriniz.  ZIP dosyasının adı "AdSoyad_Odev.zip" formatında olmalıdır.</li> <!-- Teslim formatını açıklar -->
+        </ul>
+        <div class="important"> <!-- Önemli bir bilgiyi vurgulamak için kapsayıcı div -->
+            <p><strong>Uyarı:</strong> Verilen örneklerin aynısını veya minör değişikliklerle teslim edenler 0 puan alacaktır. Kendi yaratıcı uygulamalarınızı geliştirin!</p> <!-- Kopya uyarısını vurgular -->
+        </div>
+
+        <h2>Görev Listesi ve Örnekler</h2> <!-- Görev listesi ve örnekler alt başlığı -->
+        <p>Aşağıdaki bağlantıda, daha önce verilen örnekleri inceleyebilirsiniz. Bu örneklerden yola çıkarak kendi uygulamalarınızı geliştirmeniz gerekmektedir. Örnekler, aşağıdaki konuları kapsamaktadır:</p> <!-- Görev listesinin amacını açıklar -->
+        <ul> <!-- Örnek konularını listelemek için bir liste -->
+            <li>Mouse Events (Fare Olayları)</li> <!-- Mouse Events konusunu belirtir -->
+            <li>Key Events (Klavye Olayları)</li> <!-- Key Events konusunu belirtir -->
+            <li>Form Events (Form Olayları)</li> <!-- Form Events konusunu belirtir -->
+            <li>Window Events (Pencere Olayları)</li> <!-- Window Events konusunu belirtir -->
+            <li>Dialog Boxes (Diyalog Kutuları)</li> <!-- Dialog Boxes konusunu belirtir -->
+            <li>Times (Zamanlayıcılar)</li> <!-- Times konusunu belirtir -->
+            <li>DOM İşlemleri (createElement, update, remove, innerHTML)</li> <!-- DOM İşlemleri konusunu belirtir -->
+            <li>Döngüler (for, while, do-while, break/continue)</li> <!-- Döngüler konusunu belirtir -->
+            <li>Try-Catch (Hata Yakalama)</li> <!-- Try-Catch konusunu belirtir -->
+        </ul>
+        <p><a href="assignment.html"><strong>Örnekleri İncelemek İçin Tıklayın</strong></a></p> <!-- Daha önce oluşturduğumuz assignment.html dosyasına bağlantı -->
+    </div>
+</body>
+</html>

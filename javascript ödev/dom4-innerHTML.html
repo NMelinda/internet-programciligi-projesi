@@ -1,0 +1,161 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedi Türü Seçimi</title>
+  <style>
+    body {
+      background-color: #ffe4e1; 
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      text-align: center;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      width: 80%;
+      max-width: 500px;
+    }
+
+    button {
+      background-color: #c71585; 
+      color: white;
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:hover {
+      background-color: #a0136a; 
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .kedi-bilgisi {
+      margin-top: 20px;
+      font-size: 16px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Kedi Türü Seçimi</h2>
+
+    
+    <button onclick="kediBilgisiGoster(1)">1 - British Shorthair</button>
+    <button onclick="kediBilgisiGoster(2)">2 - British Longhair</button>
+    <button onclick="kediBilgisiGoster(3)">3 - Chinchilla</button>
+    <button onclick="kediBilgisiGoster(4)">4 - Munchkin</button>
+    <button onclick="kediBilgisiGoster(5)">5 - Tekir</button>
+    <button onclick="kediBilgisiGoster(6)">6 - Van Kedisi</button>
+
+    
+    <div id="kediBilgisi" class="kedi-bilgisi"></div>
+  </div>
+
+  <script>
+    
+    const kediVerisi = {
+      1: {
+        ad: "British Shorthair",
+        aciklama: "Geniş ve yuvarlak başı, büyük gözleri ve kısa tüylü yapısı ile tanınır.",
+        renk: "#2e8b57"
+      },
+      2: {
+        ad: "British Longhair",
+        aciklama: "Uzun tüylü, zarif yapısı ve yuvarlak kafası ile tanınır.",
+        renk: "#1e90ff"
+      },
+      3: {
+        ad: "Chinchilla",
+        aciklama: "Yumuşak, beyaz tüylere sahip, zarif ve sakin bir kedi türüdür.",
+        renk: "#a52a2a"
+      },
+      4: {
+        ad: "Munchkin",
+        aciklama: "Kısa bacakları ile bilinen, enerjik ve oyuncu bir kedi türüdür.",
+        renk: "#8a2be2"
+      },
+      5: {
+        ad: "Tekir",
+        aciklama: "Kısa tüylü, genellikle gri ve kahverengi karışımı renklere sahip olan bir kedi türüdür.",
+        renk: "#ff8c00"
+      },
+      6: {
+        ad: "Van Kedisi",
+        aciklama: "Beyaz tüyleri ve farklı renkte gözleriyle ünlü bir kedi türüdür.",
+        renk: "#ff1493"
+      }
+    };
+
+    
+    function kediBilgisiGoster(kediNumarasi) {
+      const kedi = kediVerisi[kediNumarasi];
+      const kediBilgisiDiv = document.getElementById('kediBilgisi');
+
+      
+      kediBilgisiDiv.innerHTML = `
+        <h3 style="color: ${kedi.renk};">${kedi.ad}</h3>
+        <p>${kedi.aciklama}</p>
+      `;
+    }
+  </script>
+
+</body>
+</html>

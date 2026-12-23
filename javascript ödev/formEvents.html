@@ -1,0 +1,213 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedi Türü Formu</title>
+  <style>
+    body {
+      background-color: #ffe4e1;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .kapsayici {
+      text-align: center;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+    }
+
+    button {
+      background-color: #c71585;
+      color: white;
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:hover {
+      background-color: #a0136a;
+    }
+
+    input, select {
+      padding: 10px;
+      font-size: 18px;
+      margin: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      width: 80%;
+    }
+
+    .mesaj {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .sonuc {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #333;
+      font-weight: normal;
+    }
+
+    .aktif-alan {
+      color: #c71585;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kapsayici">
+    <h2>🐱 Kedi Bilgi Formu</h2>
+
+    <div id="aktifAlan" class="aktif-alan"></div>
+
+    <form id="kediFormu">
+
+      <label for="kediAdi">Kedi Adı:</label><br>
+      <input type="text" id="kediAdi" name="kediAdi" required placeholder="Kedinizin adını yazınız"><br>
+
+      <label for="kediTuru">Kedi Türü:</label><br>
+      <select id="kediTuru" name="kediTuru" required>
+        <option value="">Bir tür seçiniz...</option>
+        <option value="British Shorthair">British Shorthair</option>
+        <option value="British Longhair">British Longhair</option>
+        <option value="Chinchilla">Chinchilla</option>
+        <option value="Munchkin">Munchkin</option>
+        <option value="Tekir">Tekir</option>
+        <option value="Van Kedisi">Van Kedisi</option>
+      </select><br>
+
+      <label for="dogumTarihi">Doğum Tarihi:</label><br>
+      <input type="date" id="dogumTarihi" name="dogumTarihi" required><br>
+
+      <label for="kediYasi">Yaş:</label><br>
+      <input type="number" id="kediYasi" name="kediYasi" required placeholder="Kedinizin yaşını yazınız" min="0"><br>
+
+      <label for="cinsiyet">Cinsiyet:</label><br>
+      <select id="cinsiyet" name="cinsiyet" required>
+        <option value="">Cinsiyet seçiniz...</option>
+        <option value="Erkek">Erkek</option>
+        <option value="Dişi">Dişi</option>
+      </select><br>
+
+      <button type="submit">Formu Gönder</button>
+    </form>
+
+    <div id="mesaj" class="mesaj"></div>
+    <div id="sonuc" class="sonuc"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('kediFormu');
+    const mesaj = document.getElementById('mesaj');
+    const sonuc = document.getElementById('sonuc');
+    const aktifAlan = document.getElementById('aktifAlan');
+
+    const kediAdi = document.getElementById('kediAdi');
+    const kediTuru = document.getElementById('kediTuru');
+    const dogumTarihi = document.getElementById('dogumTarihi');
+    const kediYasi = document.getElementById('kediYasi');
+    const cinsiyet = document.getElementById('cinsiyet');
+
+    // Aktif alanı göster
+    kediAdi.addEventListener('input', () => {
+      aktifAlan.textContent = `Aktif Alan: Kedi Adı - ${kediAdi.value}`;
+    });
+
+    kediTuru.addEventListener('change', () => {
+      aktifAlan.textContent = `Aktif Alan: Kedi Türü - ${kediTuru.options[kediTuru.selectedIndex].text}`;
+    });
+
+    dogumTarihi.addEventListener('input', () => {
+      aktifAlan.textContent = `Aktif Alan: Doğum Tarihi - ${dogumTarihi.value}`;
+    });
+
+    kediYasi.addEventListener('input', () => {
+      aktifAlan.textContent = `Aktif Alan: Yaş - ${kediYasi.value}`;
+    });
+
+    cinsiyet.addEventListener('change', () => {
+      aktifAlan.textContent = `Aktif Alan: Cinsiyet - ${cinsiyet.options[cinsiyet.selectedIndex].text}`;
+    });
+
+    // Form gönderildiğinde
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!kediAdi.value || !kediTuru.value || !dogumTarihi.value || !kediYasi.value || !cinsiyet.value) {
+        mesaj.textContent = "Lütfen tüm alanları doldurunuz.";
+        mesaj.style.color = 'red';
+        return;
+      }
+
+      mesaj.textContent = "Kedi bilgileri başarıyla kaydedildi!";
+      mesaj.style.color = 'green';
+
+      sonuc.innerHTML = `
+        <p><strong>Adı:</strong> ${kediAdi.value}</p>
+        <p><strong>Türü:</strong> ${kediTuru.value}</p>
+        <p><strong>Doğum Tarihi:</strong> ${dogumTarihi.value}</p>
+        <p><strong>Yaşı:</strong> ${kediYasi.value} yıl</p>
+        <p><strong>Cinsiyeti:</strong> ${cinsiyet.value}</p>
+      `;
+
+      form.reset();
+      aktifAlan.textContent = '';
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script>
+		<!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="UTF-8">
+          <title>Pencere Olayları Takibi</title>
+          <style>
+            body {
+              background-color: #ffe4e1;
+              font-family: Arial, sans-serif;
+              margin: 0;
+              padding: 0;
+            }
+        
+            .kapsayici {
+              background-color: white;
+              padding: 30px;
+              margin: 30px auto;
+              border-radius: 10px;
+              text-align: center;
+              box-shadow: 0 0 10px rgba(0,0,0,0.2);
+              width: 90%;
+              max-width: 500px;
+            }
+        
+            .mesaj {
+              font-size: 18px;
+              color: #c71585;
+              margin-top: 20px;
+              min-height: 50px;
+            }
+        
+            .bosluk {
+              height: 1500px; 
+            }
+          </style>
+        </head>
+        <body>
+        
+          <div class="kapsayici">
+            <h2>🐱 Pencere Olayları Takibi</h2>
+            <p>Bu sayfa, pencere olaylarını takip eder. Denemek için sayfayı yeniden boyutlandırın, başka sekmeye geçin ya da aşağı kaydırın!</p>
+            <div id="olayMesaji" class="mesaj">Henüz bir olay gerçekleşmedi.</div>
+          </div>
+        
+          <div class="bosluk"></div> 
+        
+          <script>
+            const mesaj = document.getElementById("olayMesaji");
+        
+            
+            window.addEventListener("resize", function() {
+              mesaj.textContent = "🔄 Pencere yeniden boyutlandırıldı!";
+            });
+        
+            
+            window.addEventListener("focus", function() {
+              mesaj.textContent = "👁️ Sayfa yeniden odaklandı. Hoş geldiniz!";
+            });
+        
+            
+            window.addEventListener("blur", function() {
+              mesaj.textContent = "😿 Sayfa odak kaybetti. Kedimiz sizi özledi!";
+            });
+        
+            
+            window.addEventListener("scroll", function() {
+              mesaj.textContent = "🌀 Sayfa kaydırıldı! Kediler her yerde!";
+            });
+          </script>
+        
+        </body>
+        </html>
+        
